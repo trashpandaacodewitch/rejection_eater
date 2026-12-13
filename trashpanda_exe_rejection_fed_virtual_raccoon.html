@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrashPanda.exe — Rejection-Fed Virtual Raccoon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-mono);
+      background-color: #13111c;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 40%),
+        linear-gradient(to bottom, #13111c, #0d0b14);
+      color: #f4f1ea;
+      min-height: 100vh;
+    }
+
+    .font-pixel {
+      font-family: var(--font-pixel);
+    }
+
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Retro LCD Screen Effect */
+    .lcd-screen {
+      position: relative;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 4px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .lcd-scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.12) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Pixel Borders & Retro Buttons */
+    .pixel-box {
+      border: 3px solid #38334c;
+      box-shadow: 4px 4px 0px #09080d;
+    }
+
+    .pixel-btn {
+      border: 2px solid #1e1b29;
+      box-shadow: 0 4px 0 #1e1b29;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #1e1b29;
+    }
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e1b29;
+    }
+    .pixel-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Animations */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.01, 0.99); }
+    }
+
+    @keyframes trashRattle {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-6deg) translateY(-3px); }
+      40% { transform: rotate(6deg) translateY(-4px); }
+      60% { transform: rotate(-4deg) translateY(-2px); }
+      80% { transform: rotate(4deg) translateY(-1px); }
+    }
+
+    @keyframes chompBounce {
+      0% { transform: scale(1); }
+      20% { transform: scale(1.22, 0.85) translateY(6px); }
+      45% { transform: scale(0.9, 1.18) translateY(-14px); }
+      70% { transform: scale(1.12, 0.92) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes evolveFlash {
+      0% { filter: brightness(1); transform: scale(1); }
+      25% { filter: brightness(4) saturate(0); transform: scale(1.15) rotate(-4deg); }
+      50% { filter: brightness(6) saturate(0); transform: scale(0.85) rotate(4deg); }
+      75% { filter: brightness(4) saturate(0); transform: scale(1.25); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      20% { opacity: 1; transform: translateY(-12px) scale(1.05); }
+      100% { opacity: 0; transform: translateY(-56px) scale(0.95); }
+    }
+
+    @keyframes powerPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0px currentColor); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 14px currentColor); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0px currentColor); }
+    }
+
+    .anim-idle {
+      animation: idleBob 1.8s ease-in-out infinite;
+    }
+    .anim-rattle {
+      animation: trashRattle 1.6s ease-in-out infinite;
+    }
+    .anim-chomp {
+      animation: chompBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .anim-evolve {
+      animation: evolveFlash 0.9s ease-in-out;
+    }
+    .anim-power {
+      animation: powerPulse 0.65s ease-in-out 2;
+    }
+    .floating-xp {
+      animation: floatUpFade 1.5s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #171422;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3d3654;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #554b75;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-start selection:bg-pink-500 selection:text-white">
+
+  <!-- Top Header Bar -->
+  <header class="w-full max-w-5xl mb-5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#1c1929] pixel-box rounded-xl px-4 py-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-[#2a253d] border-2 border-[#4b4369] flex items-center justify-center text-xl shadow-inner">
+        🗑️
+      </div>
+      <div>
+        <h1 class="font-pixel text-sm sm:text-base text-amber-300 tracking-wide flex items-center gap-2">
+          TrashPanda.exe
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-mono">v1.05</span>
+        </h1>
+        <p class="text-xs text-slate-400">Turn emotional damage into raccoon evolution fuel.</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="openFlexModal()" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-[#181424] px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5" title="Generate a shareable LinkedIn & social status card">
+        <span>📸</span>
+        <span>Flex Card</span>
+      </button>
+      <button id="soundToggleBtn" onclick="toggleSound()" class="pixel-btn bg-[#2b263d] hover:bg-[#36304d] text-slate-200 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5" title="Toggle Retro Chiptune SFX">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden sm:inline" id="soundLabel">SFX ON</span>
+      </button>
+      <button onclick="openResetModal()" class="pixel-btn bg-rose-950/80 hover:bg-rose-900 text-rose-200 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5">
+        <span>♻️</span>
+        <span>New Trashcan</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN: Handheld Critter Device (5 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      <!-- Retro Handheld Shell -->
+      <div id="deviceShell" class="bg-[#242036] pixel-box rounded-2xl p-4 sm:p-5 border-4 border-[#3f3859] relative transition-colors duration-300">
+        
+        <!-- Top Device Bezel Label & Name Editor -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5">
+            <span id="powerLed" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            <span class="font-pixel text-[10px] text-slate-300 tracking-wider uppercase" id="stageBadge">STAGE 0: BIN</span>
+          </div>
+
+          <!-- Editable Name -->
+          <div class="flex items-center gap-1.5 bg-[#161321] px-2.5 py-1 rounded-lg border border-[#38324f]">
+            <input 
+              id="critterNameInput" 
+              type="text" 
+              maxlength="16" 
+              value="Scraplet" 
+              onchange="updateCritterName(this.value)"
+              class="bg-transparent text-xs font-bold text-amber-200 w-24 sm:w-28 focus:outline-none focus:underline text-right"
+              title="Click to rename your raccoon"
+            />
+            <span class="text-[11px] text-slate-400">✏️</span>
+          </div>
+        </div>
+
+        <!-- LCD Critter Viewport -->
+        <div id="lcdViewport" class="lcd-screen lcd-scanlines rounded-xl border-4 border-[#15121f] aspect-[4/3] w-full flex flex-col items-center justify-between p-3 relative transition-colors duration-500 bg-[#d7e8ba]">
+          
+          <!-- Top HUD inside LCD -->
+          <div class="w-full flex items-center justify-between z-10 text-[#1d2618]">
+            <span id="lcdTypeBadge" class="font-pixel text-[9px] px-2 py-1 rounded bg-black/15 uppercase font-bold">
+              🍬 SWEET TYPE
+            </span>
+            <span id="lcdStreakBadge" class="font-pixel text-[9px] px-2 py-1 rounded bg-black/15 font-bold">
+              0 FED
+            </span>
+          </div>
+
+          <!-- Speech / Reaction Bubble -->
+          <div id="speechBubble" class="z-20 bg-white/95 text-[#181524] border-2 border-[#181524] rounded-lg px-3 py-1.5 text-[11px] font-bold shadow-md max-w-[90%] text-center transition-all duration-200">
+            *rattles hungrily* Feed me a rejection!
+          </div>
+
+          <!-- Pixel Sprite Canvas Stage -->
+          <div id="spriteWrapper" class="relative flex-1 w-full flex items-center justify-center my-1 z-10">
+            <canvas id="critterCanvas" width="160" height="140" class="pixelated w-44 h-36 sm:w-48 sm:h-40 transition-transform"></canvas>
+            <!-- Floating XP particles spawn here -->
+            <div id="particleLayer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+          </div>
+
+          <!-- Bottom XP Progress Bar inside LCD -->
+          <div class="w-full z-10 bg-black/20 p-2 rounded-lg backdrop-blur-[1px]">
+            <div class="flex justify-between items-center text-[10px] font-pixel text-[#182014] mb-1">
+              <span id="evolutionTitle">SHAKING TRASHCAN</span>
+              <span id="xpCounterText">0 / 30 XP</span>
+            </div>
+            <div class="w-full h-3 bg-black/30 rounded-sm p-0.5 overflow-hidden">
+              <div id="xpProgressBar" class="h-full bg-[#243b1b] transition-all duration-500 rounded-xs" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Type Selector Pills (Switchable anytime to preview or pick path!) -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Elemental Affinity (Path)</span>
+            <span class="text-[11px] text-slate-400" id="typeBonusHint">Heals heartbreak</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnTypeSweet" onclick="selectType('sweet')" class="pixel-btn py-2 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 bg-pink-500/20 border-pink-400 text-pink-200">
+              <span class="text-base">🍓</span>
+              <span>SWEET</span>
+            </button>
+            <button id="btnTypeSpooky" onclick="selectType('spooky')" class="pixel-btn py-2 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 bg-purple-500/20 border-purple-400 text-purple-200">
+              <span class="text-base">👻</span>
+              <span>SPOOKY</span>
+            </button>
+            <button id="btnTypeCyber" onclick="selectType('cyber')" class="pixel-btn py-2 px-2 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 bg-cyan-500/20 border-cyan-400 text-cyan-200">
+              <span class="text-base">👾</span>
+              <span>CYBER</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Critter Stats Bar -->
+        <div class="mt-4 grid grid-cols-4 gap-2 bg-[#171424] p-2.5 rounded-xl border border-[#322c47] text-center">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Grit</div>
+            <div id="statGrit" class="font-pixel text-xs text-amber-300 mt-0.5">10</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Spite</div>
+            <div id="statSpite" class="font-pixel text-xs text-rose-400 mt-0.5">12</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Charm</div>
+            <div id="statCharm" class="font-pixel text-xs text-pink-300 mt-0.5">15</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase">Rizz</div>
+            <div id="statRizz" class="font-pixel text-xs text-cyan-300 mt-0.5">08</div>
+          </div>
+        </div>
+
+        <!-- Unlocked Type Powers -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Type Powers (Click to Use)</span>
+            <span id="unlockedCountText" class="text-[11px] text-amber-300 font-bold">0/3 Unlocked</span>
+          </div>
+          <div id="powersContainer" class="grid grid-cols-1 gap-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Share / Export Flex Card CTA -->
+        <div class="mt-4 pt-3 border-t border-[#36304d]">
+          <button onclick="openFlexModal()" class="pixel-btn w-full bg-gradient-to-r from-amber-400 to-pink-400 hover:from-amber-300 hover:to-pink-300 text-[#161224] font-pixel text-[11px] py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2">
+            <span>📸</span>
+            <span>EXPORT SHAREABLE FLEX CARD</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Rejection Feeder & Digest Log (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Rejection Feeder Card -->
+      <div class="bg-[#1c1929] pixel-box rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-pixel text-xs sm:text-sm text-emerald-300 flex items-center gap-2">
+              <span>📧</span> FEED REJECTION EMAIL
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Paste any job, writing, art, grant, or query rejection below. Corporate buzzwords grant bonus XP!
+            </p>
+          </div>
+        </div>
+
+        <!-- Sample Rejection Quick-Fill Buttons -->
+        <div class="mb-3">
+          <span class="text-[11px] text-slate-400 block mb-1.5">No email handy? Test with a sample rejection:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="fillSample('ats')" class="text-[11px] bg-[#2a253d] hover:bg-[#383152] text-slate-200 border border-[#453d63] px-2.5 py-1 rounded-lg transition">
+              🤖 Automated ATS Form
+            </button>
+            <button onclick="fillSample('finalRound')" class="text-[11px] bg-[#2a253d] hover:bg-[#383152] text-amber-200 border border-[#453d63] px-2.5 py-1 rounded-lg transition">
+              💔 3-Round Interview Sting
+            </button>
+            <button onclick="fillSample('creative')" class="text-[11px] bg-[#2a253d] hover:bg-[#383152] text-pink-200 border border-[#453d63] px-2.5 py-1 rounded-lg transition">
+              ✍️ Literary / Art Rejection
+            </button>
+            <button onclick="fillSample('ghost')" class="text-[11px] bg-[#2a253d] hover:bg-[#383152] text-purple-200 border border-[#453d63] px-2.5 py-1 rounded-lg transition">
+              👻 45-Day Ghosting
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea Input -->
+        <div class="relative">
+          <textarea 
+            id="emailInput" 
+            rows="5" 
+            placeholder="Paste rejection email here... e.g., 'Thank you for your interest. After careful consideration, we have decided to move forward with other candidates whose experience more closely aligns...'"
+            class="w-full bg-[#12101b] border-2 border-[#36304d] focus:border-amber-400 rounded-xl p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none transition resize-y leading-relaxed"
+          ></textarea>
+          <button 
+            onclick="document.getElementById('emailInput').value=''" 
+            title="Clear text"
+            class="absolute bottom-3 right-3 text-[11px] text-slate-400 hover:text-slate-200 bg-[#1e1a2b] px-2 py-0.5 rounded border border-[#36304d]">
+            Clear
+          </button>
+        </div>
+
+        <!-- Feed Action Row -->
+        <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <span>🔒</span>
+            <span>100% local in your browser—emails are never uploaded anywhere.</span>
+          </div>
+          <button 
+            id="feedBtn"
+            onclick="feedRejection()" 
+            class="pixel-btn bg-emerald-500 hover:bg-emerald-400 text-[#0e1f14] font-pixel text-xs px-5 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shrink-0">
+            <span>🍽️</span>
+            <span>CHOMP EMAIL (+XP)</span>
+          </button>
+        </div>
+
+        <!-- Last Meal Nutrition Breakdown (Hidden until first feed) -->
+        <div id="nutritionReceipt" class="hidden mt-4 bg-[#14111f] border-2 border-dashed border-[#433b5e] rounded-xl p-3.5">
+          <div class="flex items-center justify-between border-b border-[#2e2842] pb-2 mb-2">
+            <span class="font-pixel text-[10px] text-amber-300">🧾 EMOTIONAL DIGEST RECEIPT</span>
+            <span id="receiptTotalXp" class="font-pixel text-xs text-emerald-400">+25 XP</span>
+          </div>
+          <ul id="receiptBreakdown" class="space-y-1 text-xs text-slate-300">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Evolution Roadmap Card -->
+      <div class="bg-[#1c1929] pixel-box rounded-2xl p-4 sm:p-5">
+        <h3 class="font-pixel text-xs text-amber-300 mb-3 flex items-center gap-2">
+          <span>🧬</span> EVOLUTION LINEAGE
+        </h3>
+        <div id="roadmapGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Digested Rejections History Log -->
+      <div class="bg-[#1c1929] pixel-box rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-pixel text-xs text-purple-300 flex items-center gap-2">
+            <span>📜</span> STOMACH ARCHIVE
+          </h3>
+          <span id="historyCount" class="text-xs text-slate-400">0 emails digested</span>
+        </div>
+        <div id="historyList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <div class="text-xs text-slate-500 italic text-center py-6 bg-[#14111f] rounded-xl border border-[#2a243d]">
+            Your trashcan's stomach is empty. Feed it your first rejection email above!
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Reset Confirmation Modal (Custom UI - no alert/confirm) -->
+  <div id="resetModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-[#1e1a2e] pixel-box rounded-2xl p-5 max-w-sm w-full border-4 border-rose-500/60">
+      <h3 class="font-pixel text-xs text-rose-300 mb-2">⚠️ RELEASE & RESET?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        This will release your current raccoon into the wild (where it will thrive in a luxury dumpster) and give you a fresh shaking trashcan at 0 XP.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="pixel-btn bg-[#2f2947] text-slate-200 px-3.5 py-2 rounded-lg text-xs font-bold">
+          Cancel
+        </button>
+        <button onclick="confirmReset()" class="pixel-btn bg-rose-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
+          Yes, Fresh Bin!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Export Flex Card Modal -->
+  <div id="flexModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#1e1a2e] pixel-box rounded-2xl p-4 sm:p-6 max-w-lg w-full border-4 border-amber-400/70 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-pixel text-xs sm:text-sm text-amber-300 flex items-center gap-2">
+          <span>📸</span> RACCOON FLEX CARD
+        </h3>
+        <button onclick="closeFlexModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded bg-[#2b2540]">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 mb-3">
+        Download your crisp pixel-art status card to post on LinkedIn, Discord, or text to fellow job hunters!
+      </p>
+
+      <!-- Rendered PNG Preview Canvas -->
+      <div class="bg-[#120f1c] p-2.5 rounded-xl border-2 border-[#393252] flex items-center justify-center">
+        <canvas id="flexCardCanvas" width="800" height="440" class="w-full h-auto rounded-lg shadow-lg"></canvas>
+      </div>
+
+      <!-- Feedback Toast inside Modal -->
+      <div id="flexToast" class="hidden mt-2.5 text-center text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-lg py-1.5 px-3">
+        Copied LinkedIn flex caption to clipboard!
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button onclick="downloadFlexCard()" class="pixel-btn bg-emerald-500 hover:bg-emerald-400 text-[#0d1f14] font-pixel text-[10px] sm:text-xs py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2">
+          <span>⬇️</span>
+          <span>DOWNLOAD PNG</span>
+        </button>
+        <button onclick="copyLinkedInFlex()" class="pixel-btn bg-[#2f2947] hover:bg-[#3c3559] text-amber-200 font-pixel text-[10px] sm:text-xs py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span>COPY POST TEXT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & EVOLUTION CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEY = "trashpanda_exe_save_v1";
+
+    const STAGES = [
+      { stage: 0, minXp: 0,   maxXp: 30,  label: "STAGE 0: BIN",      shortName: "Trashcan" },
+      { stage: 1, minXp: 30,  maxXp: 100, label: "STAGE 1: ROOKIE",   shortName: "Rookie" },
+      { stage: 2, minXp: 100, maxXp: 250, label: "STAGE 2: CHAMPION", shortName: "Champion" },
+      { stage: 3, minXp: 250, maxXp: 9999,label: "STAGE 3: ULTIMATE", shortName: "Ultimate" }
+    ];
+
+    const TYPE_CONFIG = {
+      sweet: {
+        name: "SWEET",
+        emoji: "🍓",
+        badgeText: "🍓 SWEET TYPE",
+        bonusHint: "+15% XP on kind rejections",
+        lcdBg: "#f9d5e5",
+        lcdText: "#4a1533",
+        barColor: "#be185d",
+        shellBorder: "#ec4899",
+        stageTitles: [
+          "SUGAR-COATED BIN",
+          "SHORTCAKE SCRAPLET",
+          "PASTRY PALADIN",
+          "SOVEREIGN SUNDAE BEAST"
+        ],
+        quotes: [
+          "They didn't deserve your frosting anyway!",
+          "Mmm, sweet corporate boilerplate! *nom*",
+          "Rejection tastes like strawberry jam today.",
+          "Your next 'Yes' is baking in the oven!"
+        ],
+        powers: [
+          {
+            id: "sweet_1",
+            unlockStage: 1,
+            name: "Sugar Rush",
+            icon: "🧁",
+            desc: "Converts imposter syndrome into pure dopamine (+100 Rizz).",
+            quote: "✨ SUGAR RUSH! You are qualified, talented, and unstoppable!"
+          },
+          {
+            id: "sweet_2",
+            unlockStage: 2,
+            name: "Caramel Barrier",
+            icon: "🛡️",
+            desc: "Coats your heart in glaze so automated emails bounce right off.",
+            quote: "🛡️ CARAMEL BARRIER ACTIVE! Automated 'No's deal 0 emotional damage."
+          },
+          {
+            id: "sweet_3",
+            unlockStage: 3,
+            name: "Confection Nova",
+            icon: "🎂",
+            desc: "Manifests an interview invite out of pure pastry magic.",
+            quote: "🎂 CONFECTION NOVA! Sending immaculate luck to your inbox!"
+          }
+        ]
+      },
+      spooky: {
+        name: "SPOOKY",
+        emoji: "👻",
+        badgeText: "👻 SPOOKY TYPE",
+        bonusHint: "+20% XP when ghosted",
+        lcdBg: "#dcd0ff",
+        lcdText: "#231247",
+        barColor: "#6d28d9",
+        shellBorder: "#a855f7",
+        stageTitles: [
+          "HAUNTED DUMPSTER",
+          "ECTO-BANDIT KIT",
+          "PHANTOM PROWLER",
+          "ELDRITCH BIN REAPER"
+        ],
+        quotes: [
+          "Ooh, a ghosted application... my favorite delicacy.",
+          "Their loss will haunt their Q4 metrics.",
+          "*spooky chittering* We feast on silence!",
+          "From the shadows of the ATS, we rise."
+        ],
+        powers: [
+          {
+            id: "spooky_1",
+            unlockStage: 1,
+            name: "Phantom Hiss",
+            icon: "🕯️",
+            desc: "Spooks bad recruiters into stepping on a stray Lego.",
+            quote: "🕯️ PHANTOM HISS! May their Wi-Fi stutter on every Zoom call."
+          },
+          {
+            id: "spooky_2",
+            unlockStage: 2,
+            name: "Hexed Inbox",
+            icon: "🔮",
+            desc: "Absorbs ghosting energy to sharpen midnight focus.",
+            quote: "🔮 HEXED INBOX! Turning silence into dark-mode productivity."
+          },
+          {
+            id: "spooky_3",
+            unlockStage: 3,
+            name: "Spectral Resurgence",
+            icon: "💀",
+            desc: "Summons an unexpected callback from three months ago.",
+            quote: "💀 SPECTRAL RESURGENCE! Something you applied to ages ago stirs..."
+          }
+        ]
+      },
+      cyber: {
+        name: "CYBER",
+        emoji: "👾",
+        badgeText: "👾 CYBER TYPE",
+        bonusHint: "+20% XP on ATS filters",
+        lcdBg: "#bceef7",
+        lcdText: "#0d2f3b",
+        barColor: "#0e7490",
+        shellBorder: "#22d3ee",
+        stageTitles: [
+          "ENCRYPTED RECYCLE BIN",
+          "GLITCH-BYTE KIT",
+          "FIREWALL FORAGER",
+          "OMEGA OVERCLOCK PANDA"
+        ],
+        quotes: [
+          "Parsing boilerplate... 99% recycled template detected.",
+          "01001110 01001111 = free calories for me!",
+          "The ATS algorithm feared your raw power.",
+          "Upgrading resume firmware... *beep boop*"
+        ],
+        powers: [
+          {
+            id: "cyber_1",
+            unlockStage: 1,
+            name: "Glitch Bite",
+            icon: "⚡",
+            desc: "Shreds generic 'moving forward with other candidates' text.",
+            quote: "⚡ GLITCH BITE! Boilerplate email shredded into raw XP bytes."
+          },
+          {
+            id: "cyber_2",
+            unlockStage: 2,
+            name: "ATS Overclock",
+            icon: "💾",
+            desc: "Boosts keyword resonance for your next submission.",
+            quote: "💾 ATS OVERCLOCK! Your next application bypasses the robot filter."
+          },
+          {
+            id: "cyber_3",
+            unlockStage: 3,
+            name: "Mainframe Hijack",
+            icon: "🛸",
+            desc: "Overrides bad luck with maximum main-character energy.",
+            quote: "🛸 MAINFRAME HIJACK! 100% immune to corporate jargon."
+          }
+        ]
+      }
+    };
+
+    const SAMPLE_EMAILS = {
+      ats: "Thank you for taking the time to apply for the Product Designer position. After careful consideration, we regret to inform you that we have decided to move forward with other candidates whose skills and experience more closely align with our current needs. We will keep your resume on file.",
+      finalRound: "Hi there, thank you so much for completing the final panel interview and take-home case study! The team loved meeting you, and this was an extraordinarily difficult decision, but unfortunately we have chosen another finalist for the role. Please stay in touch!",
+      creative: "Dear Writer, thank you for submitting your short story to our Fall Issue. While we admired your voice, it wasn't quite the right fit for our current editorial lineup. We wish you the best of luck placing this piece elsewhere.",
+      ghost: "Subject: Following up on my application from 45 days ago... [No reply received — officially marking this role as ghosted after 6 weeks of total silence!]"
+    };
+
+    let state = {
+      name: "Scraplet",
+      type: "sweet",
+      xp: 0,
+      fedCount: 0,
+      soundOn: true,
+      history: []
+    };
+
+    // =========================================================================
+    // 2. RETRO CHIPTUNE WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = "square", delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors if blocked before interaction
+      }
+    }
+
+    function playChompSound() {
+      playTone(180, 0.08, "square", 0);
+      playTone(260, 0.09, "square", 0.08);
+      playTone(390, 0.14, "triangle", 0.16);
+    }
+
+    function playEvolveSound() {
+      const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+      notes.forEach((n, idx) => playTone(n, 0.14, "square", idx * 0.09));
+    }
+
+    function playPowerSound() {
+      playTone(440, 0.09, "triangle", 0);
+      playTone(587.33, 0.09, "triangle", 0.08);
+      playTone(880, 0.18, "square", 0.16);
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveState();
+      updateSoundBtn();
+      if (state.soundOn) playTone(523.25, 0.1, "square");
+    }
+
+    function updateSoundBtn() {
+      document.getElementById("soundIcon").textContent = state.soundOn ? "🔊" : "🔇";
+      document.getElementById("soundLabel").textContent = state.soundOn ? "SFX ON" : "SFX OFF";
+    }
+
+    // =========================================================================
+    // 3. PIXEL ART SPRITE RENDERER (CANVAS)
+    // =========================================================================
+    const PALETTES = {
+      sweet: {
+        furDark: "#4a3b47",
+        furMid: "#7d6878",
+        furLight: "#d9cad6",
+        mask: "#2d1e2b",
+        accent1: "#ff6b9d", // Strawberry pink
+        accent2: "#fff0f5", // Cream frosting
+        eye: "#1a0f18",
+        sparkle: "#ffdf6b",
+        binBody: "#9ca3af",
+        binDark: "#4b5563",
+        binRim: "#f472b6"
+      },
+      spooky: {
+        furDark: "#312747",
+        furMid: "#5b4c7a",
+        furLight: "#c5bce0",
+        mask: "#19112b",
+        accent1: "#a855f7", // Ectoplasm purple
+        accent2: "#6ee7b7", // Ghostly mint glow
+        eye: "#fde047",     // Glowing yellow eyes
+        sparkle: "#6ee7b7",
+        binBody: "#6b7280",
+        binDark: "#374151",
+        binRim: "#a855f7"
+      },
+      cyber: {
+        furDark: "#243447",
+        furMid: "#476282",
+        furLight: "#cbd5e1",
+        mask: "#0f172a",
+        accent1: "#06b6d4", // Neon cyan
+        accent2: "#f43f5e", // Laser coral
+        eye: "#22d3ee",     // Visor glow
+        sparkle: "#38bdf8",
+        binBody: "#64748b",
+        binDark: "#334155",
+        binRim: "#22d3ee"
+      }
+    };
+
+    function drawPixelRect(ctx, x, y, w, h, color, scale = 5) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x * scale, y * scale, w * scale, h * scale);
+    }
+
+    function renderCritterSprite() {
+      const canvas = document.getElementById("critterCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const stageObj = getCurrentStage();
+      const stage = stageObj.stage;
+      const pal = PALETTES[state.type];
+      const s = 5; // 32x28 virtual pixel grid
+
+      // Ground Shadow
+      drawPixelRect(ctx, 9, 25, 14, 2, "rgba(0,0,0,0.18)", s);
+
+      if (stage === 0) {
+        // STAGE 0: SHAKING TRASHCAN WITH PEEKING EYES
+        // Can Body
+        drawPixelRect(ctx, 10, 11, 12, 14, pal.binBody, s);
+        drawPixelRect(ctx, 10, 11, 2, 14, pal.binDark, s);
+        drawPixelRect(ctx, 20, 11, 2, 14, pal.binDark, s);
+        // Vertical Ribs
+        drawPixelRect(ctx, 13, 13, 1, 10, pal.binDark, s);
+        drawPixelRect(ctx, 16, 13, 1, 10, pal.binDark, s);
+        drawPixelRect(ctx, 18, 13, 1, 10, pal.binDark, s);
+
+        // Dark gap under tilted lid
+        drawPixelRect(ctx, 10, 9, 12, 2, "#14111c", s);
+        // Peeking glowing raccoon eyes inside the bin!
+        drawPixelRect(ctx, 12, 9, 2, 1, pal.eye === "#1a0f18" ? "#ffffff" : pal.eye, s);
+        drawPixelRect(ctx, 17, 9, 2, 1, pal.eye === "#1a0f18" ? "#ffffff" : pal.eye, s);
+
+        // Tilted Trashcan Lid
+        drawPixelRect(ctx, 8, 7, 15, 2, pal.binRim, s);
+        drawPixelRect(ctx, 13, 5, 5, 2, pal.binDark, s);
+
+        // Type-themed sticker/aura on the trashcan
+        if (state.type === "sweet") {
+          drawPixelRect(ctx, 14, 16, 4, 3, pal.accent1, s);
+          drawPixelRect(ctx, 15, 15, 2, 1, pal.accent2, s);
+        } else if (state.type === "spooky") {
+          drawPixelRect(ctx, 7, 13, 2, 2, pal.accent2, s);
+          drawPixelRect(ctx, 23, 10, 2, 2, pal.accent1, s);
+        } else {
+          drawPixelRect(ctx, 14, 16, 4, 3, pal.accent1, s);
+          drawPixelRect(ctx, 15, 17, 2, 1, "#0f172a", s);
+        }
+        return;
+      }
+
+      // STAGE 1, 2, 3: PIXEL RACCOON FORMS
+      // Striped Tail (grows bushier with stage)
+      const tailX = stage === 1 ? 21 : 22;
+      drawPixelRect(ctx, tailX, 16, 4, 6, pal.furMid, s);
+      drawPixelRect(ctx, tailX + 1, 14, 4, 5, pal.furDark, s);
+      drawPixelRect(ctx, tailX + 1, 16, 4, 1, pal.furLight, s);
+      drawPixelRect(ctx, tailX + 1, 19, 4, 1, pal.furLight, s);
+      if (stage >= 2) {
+        drawPixelRect(ctx, tailX + 2, 11, 4, 5, pal.accent1, s);
+      }
+
+      // Ears
+      drawPixelRect(ctx, 10, 6, 3, 3, pal.furDark, s);
+      drawPixelRect(ctx, 11, 7, 1, 2, pal.accent1, s);
+      drawPixelRect(ctx, 19, 6, 3, 3, pal.furDark, s);
+      drawPixelRect(ctx, 20, 7, 1, 2, pal.accent1, s);
+
+      // Head Base
+      drawPixelRect(ctx, 10, 8, 12, 7, pal.furMid, s);
+      drawPixelRect(ctx, 11, 8, 10, 1, pal.furLight, s);
+
+      // Iconic Raccoon Bandit Mask
+      drawPixelRect(ctx, 10, 10, 5, 3, pal.mask, s);
+      drawPixelRect(ctx, 17, 10, 5, 3, pal.mask, s);
+
+      // Eyes
+      drawPixelRect(ctx, 12, 11, 2, 2, pal.eye, s);
+      drawPixelRect(ctx, 18, 11, 2, 2, pal.eye, s);
+      // Eye shine
+      drawPixelRect(ctx, 12, 11, 1, 1, "#ffffff", s);
+      drawPixelRect(ctx, 18, 11, 1, 1, "#ffffff", s);
+
+      // Snout & Nose
+      drawPixelRect(ctx, 14, 12, 4, 3, pal.furLight, s);
+      drawPixelRect(ctx, 15, 12, 2, 1, "#111111", s);
+
+      // Torso & Belly
+      const bodyW = stage === 1 ? 10 : 12;
+      const bodyX = stage === 1 ? 11 : 10;
+      drawPixelRect(ctx, bodyX, 15, bodyW, 8, pal.furMid, s);
+      drawPixelRect(ctx, 13, 16, 6, 6, pal.furLight, s);
+
+      // Paws & Feet
+      drawPixelRect(ctx, 9, 16, 2, 4, pal.furDark, s);
+      drawPixelRect(ctx, 21, 16, 2, 4, pal.furDark, s);
+      drawPixelRect(ctx, 11, 23, 3, 2, pal.furDark, s);
+      drawPixelRect(ctx, 18, 23, 3, 2, pal.furDark, s);
+
+      // TYPE & EVOLUTION ACCESSORIES
+      if (state.type === "sweet") {
+        // Stage 1: Strawberry bow / sprout
+        drawPixelRect(ctx, 14, 6, 4, 2, pal.accent1, s);
+        drawPixelRect(ctx, 15, 5, 2, 1, "#4ade80", s);
+        if (stage >= 2) {
+          // Stage 2+: Frosting scarf / cape
+          drawPixelRect(ctx, 10, 15, 12, 2, pal.accent2, s);
+          drawPixelRect(ctx, 12, 17, 2, 2, pal.accent1, s);
+          drawPixelRect(ctx, 18, 17, 2, 2, pal.accent1, s);
+        }
+        if (stage >= 3) {
+          // Stage 3: Royal Sundae Crown & Floating Hearts
+          drawPixelRect(ctx, 12, 3, 8, 3, "#fbbf24", s);
+          drawPixelRect(ctx, 15, 2, 2, 2, pal.accent1, s);
+          drawPixelRect(ctx, 6, 8, 2, 2, pal.accent1, s);
+          drawPixelRect(ctx, 25, 7, 2, 2, pal.accent1, s);
+        }
+      } else if (state.type === "spooky") {
+        // Stage 1: Ectoplasm wisp
+        drawPixelRect(ctx, 7, 10, 2, 3, pal.accent2, s);
+        if (stage >= 2) {
+          // Stage 2+: Witch/Phantom Collar & Floating Will-o-Wisps
+          drawPixelRect(ctx, 10, 15, 12, 2, pal.accent1, s);
+          drawPixelRect(ctx, 24, 9, 2, 3, pal.accent2, s);
+        }
+        if (stage >= 3) {
+          // Stage 3: Shadow Horns & Spectral Halo
+          drawPixelRect(ctx, 9, 4, 2, 3, pal.accent1, s);
+          drawPixelRect(ctx, 21, 4, 2, 3, pal.accent1, s);
+          drawPixelRect(ctx, 13, 3, 6, 1, pal.accent2, s);
+        }
+      } else if (state.type === "cyber") {
+        // Stage 1: Cyber Antenna
+        drawPixelRect(ctx, 15, 5, 1, 3, pal.accent1, s);
+        drawPixelRect(ctx, 15, 4, 2, 1, pal.accent2, s);
+        if (stage >= 2) {
+          // Stage 2+: Neon Visor & Chest Core
+          drawPixelRect(ctx, 10, 11, 12, 1, "rgba(34, 211, 238, 0.65)", s);
+          drawPixelRect(ctx, 15, 17, 2, 2, pal.accent1, s);
+        }
+        if (stage >= 3) {
+          // Stage 3: Mecha Shoulder Pauldrons & Hover Wings
+          drawPixelRect(ctx, 7, 14, 3, 4, pal.accent1, s);
+          drawPixelRect(ctx, 22, 14, 3, 4, pal.accent1, s);
+          drawPixelRect(ctx, 5, 10, 2, 5, pal.accent2, s);
+          drawPixelRect(ctx, 25, 10, 2, 5, pal.accent2, s);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. REJECTION EMAIL PARSER & XP CALCULATOR
+    // =========================================================================
+    function analyzeRejectionEmail(rawText) {
+      const text = rawText.trim();
+      const lower = text.toLowerCase();
+      let totalXp = 15; // Base XP for any rejection
+      const breakdown = [{ label: "Base Rejection Calories", xp: 15 }];
+
+      // Keyword rules
+      const rules = [
+        {
+          test: /unfortunately|regret to inform|sorry to say/i,
+          label: "Classic 'Unfortunately / Regret' Sting",
+          xp: 10
+        },
+        {
+          test: /careful consideration|thorough review|many qualified/i,
+          label: "'After Careful Consideration' Boilerplate",
+          xp: 10
+        },
+        {
+          test: /other candidates|another candidate|more closely align|decided to move forward/i,
+          label: "'Other Candidates' Gut Punch",
+          xp: 12
+        },
+        {
+          test: /interview|panel|take-home|assignment|final round|meeting you/i,
+          label: "Multi-Round / Interview Effort Bonus",
+          xp: 25
+        },
+        {
+          test: /ghost|silence|no reply|45 days|weeks without/i,
+          label: "Ghosting Ectoplasm Bonus",
+          xp: 20
+        },
+        {
+          test: /keep your resume|file|future openings|stay in touch/i,
+          label: "'Keep Resume on File' Mirage",
+          xp: 8
+        },
+        {
+          test: /editorial|publish|submission|story|poem|art|grant|portfolio/i,
+          label: "Creative / Editorial Rejection Fuel",
+          xp: 15
+        }
+      ];
+
+      rules.forEach(rule => {
+        if (rule.test.test(lower)) {
+          totalXp += rule.xp;
+          breakdown.push({ label: rule.label, xp: rule.xp });
+        }
+      });
+
+      // Length bonus for massive wall-of-text rejections
+      if (text.length > 350) {
+        totalXp += 10;
+        breakdown.push({ label: "Wall-of-Text Digestion Bonus", xp: 10 });
+      }
+
+      // Elemental Type Affinity Bonus
+      if (state.type === "sweet" && /thank you|wish you|best of luck|loved/i.test(lower)) {
+        const bonus = Math.ceil(totalXp * 0.15);
+        totalXp += bonus;
+        breakdown.push({ label: "🍓 Sweet Affinity (Polite Letdown Bonus)", xp: bonus });
+      } else if (state.type === "spooky" && /ghost|silence|no reply|weeks|unfortunately/i.test(lower)) {
+        const bonus = Math.ceil(totalXp * 0.20);
+        totalXp += bonus;
+        breakdown.push({ label: "👻 Spooky Affinity (Shadow Feast Bonus)", xp: bonus });
+      } else if (state.type === "cyber" && /careful consideration|other candidates|align|system|automated/i.test(lower)) {
+        const bonus = Math.ceil(totalXp * 0.20);
+        totalXp += bonus;
+        breakdown.push({ label: "👾 Cyber Affinity (ATS Shredder Bonus)", xp: bonus });
+      }
+
+      return { totalXp, breakdown };
+    }
+
+    // =========================================================================
+    // 5. CORE GAMEPLAY & EVOLUTION ACTIONS
+    // =========================================================================
+    function getCurrentStage(xpVal = state.xp) {
+      for (let i = STAGES.length - 1; i >= 0; i--) {
+        if (xpVal >= STAGES[i].minXp) return STAGES[i];
+      }
+      return STAGES[0];
+    }
+
+    function feedRejection() {
+      const inputEl = document.getElementById("emailInput");
+      const rawText = inputEl.value.trim();
+
+      if (!rawText) {
+        setSpeech("Hey! Paste a rejection email first—I can't eat thin air!");
+        triggerCanvasAnim("anim-rattle");
+        playTone(150, 0.15, "sawtooth");
+        return;
+      }
+
+      const prevStage = getCurrentStage().stage;
+      const result = analyzeRejectionEmail(rawText);
+
+      state.xp += result.totalXp;
+      state.fedCount += 1;
+
+      // Save snippet to stomach history
+      const snippet = rawText.length > 95 ? rawText.slice(0, 95) + "..." : rawText;
+      state.history.unshift({
+        id: Date.now(),
+        snippet,
+        xp: result.totalXp,
+        type: state.type,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (state.history.length > 25) state.history.pop();
+
+      const newStageObj = getCurrentStage();
+      const evolved = newStageObj.stage > prevStage;
+
+      // Clear input & show nutrition receipt
+      inputEl.value = "";
+      renderNutritionReceipt(result);
+      spawnFloatingXp(`+${result.totalXp} XP!`);
+
+      if (evolved) {
+        playEvolveSound();
+        triggerCanvasAnim("anim-evolve");
+        const newTitle = TYPE_CONFIG[state.type].stageTitles[newStageObj.stage];
+        setSpeech(`🎉 EVOLUTION! ${state.name} became ${newTitle}!`);
+      } else {
+        playChompSound();
+        triggerCanvasAnim("anim-chomp");
+        const quotes = TYPE_CONFIG[state.type].quotes;
+        setSpeech(quotes[Math.floor(Math.random() * quotes.length)]);
+      }
+
+      saveState();
+      updateAllUI();
+    }
+
+    function selectType(newType) {
+      if (!TYPE_CONFIG[newType]) return;
+      state.type = newType;
+      saveState();
+      playTone(440, 0.08, "triangle");
+      triggerCanvasAnim("anim-chomp");
+      const typeData = TYPE_CONFIG[newType];
+      setSpeech(`Switched to ${typeData.emoji} ${typeData.name} affinity!`);
+      updateAllUI();
+    }
+
+    function useTypePower(powerId) {
+      const typeData = TYPE_CONFIG[state.type];
+      const power = typeData.powers.find(p => p.id === powerId);
+      if (!power) return;
+
+      const stageObj = getCurrentStage();
+      if (stageObj.stage < power.unlockStage) {
+        setSpeech(`Reach Stage ${power.unlockStage} to unlock ${power.name}!`);
+        playTone(160, 0.12, "sawtooth");
+        return;
+      }
+
+      playPowerSound();
+      triggerCanvasAnim("anim-power");
+      spawnFloatingXp(`${power.icon} ${power.name}!`);
+      setSpeech(power.quote);
+    }
+
+    function updateCritterName(newName) {
+      const cleaned = newName.trim() || "Scraplet";
+      state.name = cleaned;
+      saveState();
+      setSpeech(`Call me ${cleaned}! Ready for more emails!`);
+    }
+
+    function fillSample(sampleKey) {
+      const inputEl = document.getElementById("emailInput");
+      if (SAMPLE_EMAILS[sampleKey]) {
+        inputEl.value = SAMPLE_EMAILS[sampleKey];
+        playTone(330, 0.06, "sine");
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & ANIMATION HELPERS
+    // =========================================================================
+    function triggerCanvasAnim(animClass) {
+      const canvas = document.getElementById("critterCanvas");
+      if (!canvas) return;
+      canvas.classList.remove("anim-idle", "anim-rattle", "anim-chomp", "anim-evolve", "anim-power");
+      void canvas.offsetWidth; // Force reflow
+      canvas.classList.add(animClass);
+
+      setTimeout(() => {
+        canvas.classList.remove("anim-chomp", "anim-evolve", "anim-power");
+        const stage = getCurrentStage().stage;
+        canvas.classList.add(stage === 0 ? "anim-rattle" : "anim-idle");
+      }, 950);
+    }
+
+    function setSpeech(text) {
+      const bubble = document.getElementById("speechBubble");
+      if (bubble) bubble.textContent = text;
+    }
+
+    function spawnFloatingXp(text) {
+      const layer = document.getElementById("particleLayer");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "floating-xp font-pixel text-xs sm:text-sm text-amber-300 bg-[#161321]/90 border-2 border-amber-400 px-2.5 py-1 rounded-lg shadow-lg";
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    function renderNutritionReceipt(result) {
+      const box = document.getElementById("nutritionReceipt");
+      const totalEl = document.getElementById("receiptTotalXp");
+      const listEl = document.getElementById("receiptBreakdown");
+
+      box.classList.remove("hidden");
+      totalEl.textContent = `+${result.totalXp} XP`;
+      listEl.innerHTML = result.breakdown
+        .map(item => `
+          <li class="flex justify-between items-center">
+            <span>• ${item.label}</span>
+            <span class="font-bold text-emerald-300">+${item.xp} XP</span>
+          </li>
+        `)
+        .join("");
+    }
+
+    function openResetModal() {
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.add("hidden");
+    }
+
+    function confirmReset() {
+      state.xp = 0;
+      state.fedCount = 0;
+      state.history = [];
+      saveState();
+      closeResetModal();
+      document.getElementById("nutritionReceipt").classList.add("hidden");
+      setSpeech("*rattles hungrily* Fresh trashcan ready! Feed me a rejection!");
+      playTone(220, 0.15, "triangle");
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // 7. SHARE / EXPORT FLEX CARD GENERATOR (CRISP 800x440 PNG)
+    // =========================================================================
+
+    function openFlexModal() {
+      renderFlexCardCanvas();
+      document.getElementById("flexToast").classList.add("hidden");
+      document.getElementById("flexModal").classList.remove("hidden");
+      playPowerSound();
+    }
+
+    function closeFlexModal() {
+      document.getElementById("flexModal").classList.add("hidden");
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderFlexCardCanvas() {
+      const card = document.getElementById("flexCardCanvas");
+      const srcCanvas = document.getElementById("critterCanvas");
+      if (!card || !srcCanvas) return;
+
+      // Ensure source sprite is freshly drawn
+      renderCritterSprite();
+
+      const ctx = card.getContext("2d");
+      const W = card.width;
+      const H = card.height;
+
+      const stageObj = getCurrentStage();
+      const typeData = TYPE_CONFIG[state.type];
+      const stageTitle = typeData.stageTitles[stageObj.stage];
+
+      // Type-themed card accents
+      const themeColors = {
+        sweet: { bg1: "#241628", bg2: "#16111f", border: "#f472b6", badgeBg: "#831843", badgeText: "#fbcfe8", highlight: "#f9a8d4" },
+        spooky: { bg1: "#211633", bg2: "#130f1f", border: "#a855f7", badgeBg: "#4c1d95", badgeText: "#e9d5ff", highlight: "#c084fc" },
+        cyber: { bg1: "#122633", bg2: "#0f1521", border: "#22d3ee", badgeBg: "#164e63", badgeText: "#cffafe", highlight: "#67e8f9" }
+      }[state.type];
+
+      // 1. Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, themeColors.bg1);
+      grad.addColorStop(1, themeColors.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle retro pixel grid pattern
+      ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      for (let gx = 0; gx < W; gx += 20) {
+        ctx.fillRect(gx, 0, 1, H);
+      }
+      for (let gy = 0; gy < H; gy += 20) {
+        ctx.fillRect(0, gy, W, 1);
+      }
+
+      // Outer Card Border Frame
+      ctx.strokeStyle = themeColors.border;
+      ctx.lineWidth = 6;
+      drawRoundRect(ctx, 14, 14, W - 28, H - 28, 22);
+      ctx.stroke();
+
+      // 2. Left LCD Portrait Box
+      const lcdX = 38;
+      const lcdY = 42;
+      const lcdW = 280;
+      const lcdH = 290;
+
+      drawRoundRect(ctx, lcdX, lcdY, lcdW, lcdH, 18);
+      ctx.fillStyle = typeData.lcdBg;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#14111f";
+      ctx.stroke();
+
+      // LCD Top Mini Tag
+      ctx.fillStyle = "rgba(0,0,0,0.14)";
+      drawRoundRect(ctx, lcdX + 14, lcdY + 14, lcdW - 28, 28, 8);
+      ctx.fill();
+
+      ctx.fillStyle = typeData.lcdText;
+      ctx.font = "bold 12px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(stageObj.label, lcdX + lcdW / 2, lcdY + 34);
+
+      // Draw Crisp Scaled Pixel Raccoon Sprite
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(srcCanvas, lcdX + 20, lcdY + 52, 240, 210);
+      ctx.restore();
+
+      // Subtle scanlines over LCD box
+      ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
+      for (let sy = lcdY + 6; sy < lcdY + lcdH - 6; sy += 4) {
+        ctx.fillRect(lcdX + 4, sy, lcdW - 8, 1.5);
+      }
+
+      // 3. Right Side Critter Details & Stats
+      const rightX = 348;
+      ctx.textAlign = "left";
+
+      // Elemental Type Pill
+      drawRoundRect(ctx, rightX, 42, 185, 32, 10);
+      ctx.fillStyle = themeColors.badgeBg;
+      ctx.fill();
+      ctx.strokeStyle = themeColors.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = themeColors.badgeText;
+      ctx.font = "bold 13px 'Space Mono', monospace";
+      ctx.fillText(`${typeData.emoji} ${typeData.name} AFFINITY`, rightX + 14, 63);
+
+      // Critter Name
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 26px 'Press Start 2P', monospace";
+      const displayName = state.name.length > 12 ? state.name.slice(0, 12) + "…" : state.name;
+      ctx.fillText(displayName, rightX, 114);
+
+      // Evolution Title Subtitle
+      ctx.fillStyle = themeColors.highlight;
+      ctx.font = "bold 16px 'Space Mono', monospace";
+      ctx.fillText(`★ ${stageTitle}`, rightX, 144);
+
+      // Stat Boxes Row (Total XP & Rejections Digested)
+      drawRoundRect(ctx, rightX, 164, 195, 74, 14);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 11px 'Space Mono', monospace";
+      ctx.fillText("EMOTIONAL XP", rightX + 16, 188);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 20px 'Press Start 2P', monospace";
+      ctx.fillText(`${state.xp} XP`, rightX + 16, 222);
+
+      // Box B: Rejections Eaten
+      drawRoundRect(ctx, rightX + 210, 164, 204, 74, 14);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 11px 'Space Mono', monospace";
+      ctx.fillText("REJECTIONS EATEN", rightX + 226, 188);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 20px 'Press Start 2P', monospace";
+      ctx.fillText(`${state.fedCount} EMAILS`, rightX + 226, 222);
+
+      // Unlocked Powers Section
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 12px 'Space Mono', monospace";
+      ctx.fillText("UNLOCKED POWERS:", rightX, 266);
+
+      const unlockedPowers = typeData.powers.filter(p => stageObj.stage >= p.unlockStage);
+      if (unlockedPowers.length === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "italic 13px 'Space Mono', monospace";
+        ctx.fillText("Still rattling in the bin (30 XP to hatch!)", rightX, 292);
+      } else {
+        unlockedPowers.forEach((p, idx) => {
+          const py = 278 + idx * 24;
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 13px 'Space Mono', monospace";
+          ctx.fillText(`${p.icon} ${p.name}`, rightX + 4, py + 12);
+        });
+      }
+
+      // 4. Bottom Banner Tagline
+      drawRoundRect(ctx, 38, 356, W - 76, 48, 12);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 13px 'Space Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("🗑️ Fueled by Corporate Rejection — TrashPanda.exe", 56, 385);
+
+      ctx.fillStyle = themeColors.highlight;
+      ctx.textAlign = "right";
+      ctx.fillText(`GRIT ${10 * (stageObj.stage + 1) + Math.floor(state.xp / 15)} | SPITE MAX`, W - 56, 385);
+    }
+
+    function downloadFlexCard() {
+      renderFlexCardCanvas();
+      const card = document.getElementById("flexCardCanvas");
+      const link = document.createElement("a");
+      const safeName = (state.name || "trashpanda").toLowerCase().replace(/[^a-z0-9]/g, "_");
+      link.download = `${safeName}_flex_card.png`;
+      link.href = card.toDataURL("image/png");
+      link.click();
+      playEvolveSound();
+    }
+
+    function copyLinkedInFlex() {
+      const stageObj = getCurrentStage();
+      const typeData = TYPE_CONFIG[state.type];
+      const stageTitle = typeData.stageTitles[stageObj.stage];
+      const unlocked = typeData.powers
+        .filter(p => stageObj.stage >= p.unlockStage)
+        .map(p => `${p.icon} ${p.name}`)
+        .join(", ") || "Incubating in the trashcan";
+
+      const postText = `My job-hunt raccoon "${state.name}" has officially digested ${state.fedCount} rejection email${state.fedCount === 1 ? "" : "s"} (${state.xp} XP) and reached ${stageTitle} (${typeData.emoji} ${typeData.name} Type)! 🦝🗑️\n\nUnlocked Powers: ${unlocked}\n\nTurning "we regret to inform you" into pixel evolution fuel with TrashPanda.exe. #JobSearch #CareerHumor #SideProject`;
+
+      // Use textarea fallback compatible with iframe restrictions
+      const tempArea = document.createElement("textarea");
+      tempArea.value = postText;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        const toast = document.getElementById("flexToast");
+        toast.textContent = "✅ Copied LinkedIn flex caption to clipboard!";
+        toast.classList.remove("hidden");
+        playPowerSound();
+      } catch (err) {
+        console.warn("Copy failed:", err);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // =========================================================================
+    // 8. FULL DASHBOARD SYNCHRONIZATION & PERSISTENCE
+    // =========================================================================
+    function updateAllUI() {
+      const stageObj = getCurrentStage();
+      const typeData = TYPE_CONFIG[state.type];
+      const stageTitle = typeData.stageTitles[stageObj.stage];
+
+      // Name input
+      document.getElementById("critterNameInput").value = state.name;
+
+      // Device shell & LCD screen colors
+      const shell = document.getElementById("deviceShell");
+      shell.style.borderColor = typeData.shellBorder;
+
+      const lcd = document.getElementById("lcdViewport");
+      lcd.style.backgroundColor = typeData.lcdBg;
+
+      // Badges & Titles
+      document.getElementById("stageBadge").textContent = stageObj.label;
+      document.getElementById("lcdTypeBadge").textContent = typeData.badgeText;
+      document.getElementById("lcdStreakBadge").textContent = `${state.fedCount} FED`;
+      document.getElementById("evolutionTitle").textContent = stageTitle;
+      document.getElementById("typeBonusHint").textContent = typeData.bonusHint;
+
+      // XP Bar calculation
+      const progressBar = document.getElementById("xpProgressBar");
+      progressBar.style.backgroundColor = typeData.barColor;
+
+      if (stageObj.stage === 3) {
+        document.getElementById("xpCounterText").textContent = `${state.xp} XP (MAX)`;
+        progressBar.style.width = "100%";
+      } else {
+        const span = stageObj.maxXp - stageObj.minXp;
+        const currentInStage = state.xp - stageObj.minXp;
+        const pct = Math.min(100, Math.max(4, Math.round((currentInStage / span) * 100)));
+        document.getElementById("xpCounterText").textContent = `${state.xp} / ${stageObj.maxXp} XP`;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      // Highlight selected Type Button
+      ["sweet", "spooky", "cyber"].forEach(t => {
+        const btn = document.getElementById(`btnType${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (!btn) return;
+        if (t === state.type) {
+          btn.classList.add("ring-2", "ring-white", "scale-[1.03]");
+        } else {
+          btn.classList.remove("ring-2", "ring-white", "scale-[1.03]");
+        }
+      });
+
+      // Dynamic Stats
+      const mult = stageObj.stage + 1;
+      const grit = 10 * mult + Math.floor(state.xp / 15);
+      const spite = 12 * mult + state.fedCount * 4;
+      const charm = (state.type === "sweet" ? 18 : 12) * mult + Math.floor(state.xp / 20);
+      const rizz = (state.type === "cyber" ? 16 : 10) * mult + Math.floor(state.xp / 18);
+
+      document.getElementById("statGrit").textContent = String(grit).padStart(2, "0");
+      document.getElementById("statSpite").textContent = String(spite).padStart(2, "0");
+      document.getElementById("statCharm").textContent = String(charm).padStart(2, "0");
+      document.getElementById("statRizz").textContent = String(rizz).padStart(2, "0");
+
+      // Render Unlocked Powers
+      const powersContainer = document.getElementById("powersContainer");
+      let unlockedCount = 0;
+      powersContainer.innerHTML = typeData.powers
+        .map(p => {
+          const isUnlocked = stageObj.stage >= p.unlockStage;
+          if (isUnlocked) unlockedCount++;
+          return `
+            <button 
+              onclick="useTypePower('${p.id}')" 
+              ${isUnlocked ? "" : "disabled"}
+              class="pixel-btn w-full text-left p-2.5 rounded-xl flex items-center justify-between gap-2 ${
+                isUnlocked
+                  ? "bg-[#2b2540] hover:bg-[#383054] text-slate-100"
+                  : "bg-[#171424] text-slate-500 border-[#28233b]"
+              }">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">${isUnlocked ? p.icon : "🔒"}</span>
+                <div>
+                  <div class="text-xs font-bold ${isUnlocked ? "text-amber-200" : "text-slate-400"}">
+                    ${p.name}
+                  </div>
+                  <div class="text-[11px] text-slate-400 leading-snug">
+                    ${isUnlocked ? p.desc : `Unlocks at Stage ${p.unlockStage} (${STAGES[p.unlockStage].minXp} XP)`}
+                  </div>
+                </div>
+              </div>
+              ${isUnlocked ? '<span class="text-[10px] font-pixel text-emerald-300 shrink-0">CAST</span>' : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      document.getElementById("unlockedCountText").textContent = `${unlockedCount}/3 Unlocked`;
+
+      // Render Evolution Lineage Roadmap
+      const roadmapGrid = document.getElementById("roadmapGrid");
+      roadmapGrid.innerHTML = STAGES.map((st, idx) => {
+        const reached = state.xp >= st.minXp;
+        const isCurrent = stageObj.stage === idx;
+        return `
+          <div class="p-2.5 rounded-xl border-2 transition ${
+            isCurrent
+              ? "bg-[#2d2645] border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.2)]"
+              : reached
+              ? "bg-[#221d33] border-emerald-500/50"
+              : "bg-[#151221] border-[#2c2640] opacity-60"
+          }">
+            <div class="flex items-center justify-between text-[10px] font-pixel mb-1">
+              <span class="${isCurrent ? "text-amber-300" : reached ? "text-emerald-300" : "text-slate-500"}">
+                STG ${idx}
+              </span>
+              <span class="text-slate-400">${st.minXp} XP</span>
+            </div>
+            <div class="text-xs font-bold text-slate-100 leading-tight">
+              ${typeData.stageTitles[idx]}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Stomach Archive History
+      const historyList = document.getElementById("historyList");
+      document.getElementById("historyCount").textContent = `${state.fedCount} email${state.fedCount === 1 ? "" : "s"} digested`;
+
+      if (state.history.length === 0) {
+        historyList.innerHTML = `
+          <div class="text-xs text-slate-500 italic text-center py-6 bg-[#14111f] rounded-xl border border-[#2a243d]">
+            Your trashcan's stomach is empty. Feed it your first rejection email above!
+          </div>
+        `;
+      } else {
+        historyList.innerHTML = state.history
+          .map(item => {
+            const badge = TYPE_CONFIG[item.type]?.emoji || "🗑️";
+            return `
+              <div class="bg-[#14111f] border border-[#2e2845] rounded-xl p-2.5 flex items-start justify-between gap-3">
+                <div class="text-xs text-slate-300 leading-relaxed">
+                  <span class="mr-1">${badge}</span>
+                  "${escapeHtml(item.snippet)}"
+                  <div class="text-[10px] text-slate-500 mt-1">Digested at ${item.time}</div>
+                </div>
+                <span class="font-pixel text-[10px] text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-1 rounded shrink-0">
+                  +${item.xp} XP
+                </span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Update idle vs rattle animation class
+      const canvas = document.getElementById("critterCanvas");
+      if (canvas && !canvas.classList.contains("anim-chomp") && !canvas.classList.contains("anim-evolve") && !canvas.classList.contains("anim-power")) {
+        canvas.classList.remove("anim-idle", "anim-rattle");
+        canvas.classList.add(stageObj.stage === 0 ? "anim-rattle" : "anim-idle");
+      }
+
+      // Draw pixel sprite
+      renderCritterSprite();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save to localStorage:", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load save:", e);
+      }
+    }
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateSoundBtn();
+      updateAllUI();
+    });
+  </script>
+</body>
+</html>
